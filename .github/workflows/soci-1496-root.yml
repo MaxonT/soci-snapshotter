@@ -1,0 +1,17 @@
+name: SOCI activation regression and tests
+on:
+  push:
+    branches: ['tmp/ci-*']
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.4'
+      - name: Socket activation regressions
+        run: cd cmd && go test -race ./soci-snapshotter-grpc -run '^TestActivated' -count=1 -v
+      - name: Repository tests
+        run: sudo -E env PATH="$PATH" make test
