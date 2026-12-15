@@ -1,0 +1,20 @@
+name: SOCI activation baseline regression
+on:
+  push:
+    branches: ['tmp/ci-*']
+jobs:
+  baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.4'
+      - name: Verify regression fails for the expected reason
+        run: |
+          set +e
+          cd cmd
+          go test ./soci-snapshotter-grpc -run '^TestActivatedMetricsAndGRPC$' -count=1 -v 2>&1 | tee /tmp/soci-baseline.log
+          result=${PIPESTATUS[0]}
+          test "$result" -ne 0 && grep -F 'activated metrics unavailable' /tmp/soci-baseline.log
